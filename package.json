@@ -1,0 +1,8 @@
+{
+  "name": "editorial-diagram-maker",
+  "version": "1.0.0",
+  "description": "도식 한 장 만들기. 항목만 적으면 단계 흐름·타임라인·피라미드·사분면 도식을 브라우저 안에서 그리는 정적 페이지. diagram-design(cathrynlavery/diagram-design, MIT)의 디자인 규칙 체험판.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test test/kit.test.js" }
+}

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도식 한 장 만들기 — AI머니</title>
+<meta name="description" content="항목만 적으면 단계 흐름·타임라인·피라미드·사분면 도식을 브라우저 안에서 바로 그려 줘요. 설치·가입·결제 없음. 깃허브에서 화제인 diagram-design의 디자인 규칙(강조색 1개, 1px 선, 그림자 없음, 4px 격자)을 체험하는 미니 도구.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#F6ECE1; --paper:#FFFBF6; --ink:#1A1917; --muted:#6A6158; --line:#D6C4B0; --rule:#E8DACB; --coral:#A94832; --coral2:#C9644C; --soft:#FCF6EE; --bad:#9A3B33; --ok:#3F5443; --warn:#8A5F1A; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 32px 22px 64px; }
+  .kicker { display:inline-block; background:var(--coral); color:#FFFBF6; font-weight:700; font-size:13px; padding:3px 10px; border-radius:6px; margin:0 0 10px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing:-0.6px; line-height:1.25; }
+  .lead { margin: 0; color: var(--muted); max-width: 760px; }
+  .card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; margin: 22px 0; overflow: hidden; }
+  .card .bar { display:flex; gap:8px; align-items:center; padding: 12px 18px; border-bottom: 1px solid var(--rule); background: var(--soft); color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+  .card .bar b { color: var(--ink); font-size: 15px; }
+  .card .bar .no { background: var(--coral); color:#FFFBF6; border-radius: 50%; width: 24px; height: 24px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .body { padding: 18px 20px 20px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 14px 16px; }
+  label, .lab { font-weight: 700; display:block; margin: 0 0 4px; font-size: 14px; }
+  select, textarea, input[type=text] { width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font: inherit; }
+  textarea { min-height: 150px; font: 14px/1.6 "D2Coding",ui-monospace,Menlo,monospace; }
+  .types { display:flex; gap:8px; flex-wrap:wrap; }
+  .types button { font: inherit; font-weight:700; border:1.5px solid var(--line); background:#fff; color:var(--ink); border-radius: 999px; padding: 7px 14px; cursor:pointer; }
+  .types button[aria-pressed=true] { background: var(--ink); color:#FFFBF6; border-color: var(--ink); }
+  .sw { display:flex; gap:8px; flex-wrap:wrap; }
+  .sw button { font: inherit; font-size:14px; border:1.5px solid var(--line); background:#fff; border-radius: 10px; padding: 6px 10px 6px 8px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .sw button i { width:16px; height:16px; border-radius:4px; display:inline-block; }
+  .sw button[aria-pressed=true] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  button.act { font: inherit; font-weight: 800; background: var(--coral); color: #FFFBF6; border: 0; border-radius: 10px; padding: 11px 18px; cursor: pointer; margin: 8px 8px 0 0; }
+  button.ghost { background: transparent; color: var(--coral); border: 1.5px solid var(--coral); }
+  .small { font-size: 13px; color: var(--muted); }
+  #out { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding: 10px; overflow:auto; }
+  #out svg { display:block; width:100%; height:auto; }
+  table { border-collapse: collapse; width:100%; font-size:14px; } td, th { border-bottom:1px solid var(--rule); padding:8px 6px; text-align:left; vertical-align:top; }
+  .ok { color: var(--ok); font-weight:800; } .warn { color: var(--warn); font-weight:800; } .fail { color: var(--bad); font-weight:800; }
+  pre { background: var(--soft); border:1px dashed var(--line); border-radius:8px; padding:10px 12px; font: 13px/1.55 "D2Coding",ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-all; margin:8px 0 0; }
+  .notice { background:#FBEAE2; border:1.5px solid var(--coral2); border-radius:12px; padding: 12px 16px; margin: 18px 0; font-size: 14px; }
+  .steps { margin: 0; padding-left: 20px; } .steps li { margin: 6px 0; }
+  code { font-family: "D2Coding",ui-monospace,Menlo,monospace; font-size: 13px; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  a { color: var(--coral); }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="kicker">AI머니 · 깃허브 체험</span>
+  <h1>도식 한 장 만들기</h1>
+  <p class="lead">항목만 적으면 <b>단계 흐름·타임라인·피라미드·사분면</b> 도식을 바로 그려 줘요. 깃허브에서 화제인 <a href="https://github.com/cathrynlavery/diagram-design">diagram-design</a>이 쓰는 디자인 규칙을 설치 없이 체험해 보는 미니 도구예요. <b>적은 내용은 내 브라우저 안에서만 쓰고, 어디로도 보내지 않아요.</b></p>
+</header>
+
+<div class="notice">이 페이지는 diagram-design 개발자와 관계없는 개인 제작물이에요. 원작은 AI 에이전트가 54종의 도식을 그리는 스킬이고, 이 페이지는 <b>AI 없이 4종을 같은 규칙으로 그리는 간단한 버전</b>이에요.</div>
+
+<section class="card" id="c1">
+  <div class="bar"><span class="no">1</span><b>내용 적기</b><span>— 한 줄에 하나씩</span></div>
+  <div class="body">
+    <span class="lab">도식 종류</span>
+    <div class="types" id="types">
+      <button type="button" data-t="steps" aria-pressed="true">단계 흐름</button>
+      <button type="button" data-t="timeline" aria-pressed="false">타임라인</button>
+      <button type="button" data-t="pyramid" aria-pressed="false">피라미드</button>
+      <button type="button" data-t="quadrant" aria-pressed="false">사분면</button>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div><label for="title">제목</label><input type="text" id="title" maxlength="40" placeholder="예: 블로그 글 한 편이 수익이 되기까지"></div>
+      <div><span class="lab">강조색 (하나만 써요)</span><div class="sw" id="sw"></div></div>
+    </div>
+    <div class="grid" id="axesRow" style="margin-top:14px; display:none">
+      <div><label for="ax">가로축 이름</label><input type="text" id="ax" maxlength="16" value="드는 노력"></div>
+      <div><label for="ay">세로축 이름</label><input type="text" id="ay" maxlength="16" value="효과"></div>
+    </div>
+    <div style="margin-top:14px">
+      <label for="text">항목</label>
+      <textarea id="text" spellcheck="false"></textarea>
+      <span class="small" id="hint"></span>
+    </div>
+    <button class="act ghost" id="sampleBtn" type="button">예시로 채우기</button>
+    <span class="small" id="msg" role="status"></span>
+  </div>
+</section>
+
+<section class="card" id="c2">
+  <div class="bar"><span class="no">2</span><b>결과와 규칙 점검</b><span>— 적는 대로 바로 바뀌어요</span></div>
+  <div class="body">
+    <div id="out" aria-live="polite"></div>
+    <table id="checks" style="margin-top:14px"><thead><tr><th>규칙</th><th>결과</th><th>내용</th></tr></thead><tbody></tbody></table>
+    <div>
+      <button class="act" id="pngBtn" type="button">PNG 저장 (2배)</button>
+      <button class="act ghost" id="svgBtn" type="button">SVG 저장</button>
+      <button class="act ghost" id="htmlBtn" type="button">HTML 한 파일 저장</button>
+    </div>
+  </div>
+</section>
+
+<section class="card" id="c3">
+  <div class="bar"><span class="no">3</span><b>AI에게 맡길 때 쓰는 프롬프트</b><span>— 챗GPT·제미나이·클로드에 붙여 넣기</span></div>
+  <div class="body">
+    <p class="small" style="margin-top:0">위 내용과 규칙을 그대로 담은 프롬프트예요. 이름·연락처 같은 개인정보는 적지 마세요.</p>
+    <pre id="prompt"></pre>
+    <button class="act" id="copyBtn" type="button">프롬프트 복사</button>
+  </div>
+</section>
+
+<section class="card" id="c4">
+  <div class="bar"><span class="no">4</span><b>이 규칙은 어디서 왔나요</b></div>
+  <div class="body">
+    <table>
+      <tr><th>원작 규칙 (README 「The design system」)</th><th>이 페이지에서</th></tr>
+      <tr><td>강조색은 하나, 초점은 1~2개</td><td>줄 앞에 <code>*</code>를 붙인 항목만 강조색으로 칠해요</td></tr>
+      <tr><td>1px 가는 선, 그림자 없음, 모서리 반경 10px 이하</td><td>모든 선 1px, 반경 8px, 그림자·그라데이션 없음</td></tr>
+      <tr><td>모든 좌표·크기·간격은 4의 배수</td><td>그린 뒤 SVG 좌표를 하나씩 세어 점검표에 보여 줘요</td></tr>
+      <tr><td>가장 좋은 수정은 대개 지우기</td><td>종류별 항목 수를 넘으면 줄이라고 알려 줘요</td></tr>
+    </table>
+    <p class="small">원작은 AI가 내용을 읽고 종류와 배치를 정하고, 브랜드 색·글꼴을 맞추고, 54종을 그려요. 이 페이지는 정해진 4종 배치에 규칙만 적용해요.</p>
+  </div>
+</section>
+
+<section class="card" id="c5">
+  <div class="bar"><span class="no">5</span><b>내 컴퓨터에서 원작 쓰기</b><span>— 공식 README 기준</span></div>
+  <div class="body">
+    <ol class="steps">
+      <li><b>AI 코딩 에이전트에 설치</b> (Cursor·Claude Code·Codex 등, Node.js 필요): <code>npx skills add cathrynlavery/diagram-design</code></li>
+      <li><b>Claude Code라면</b> 플러그인으로: <code>/plugin marketplace add cathrynlavery/diagram-design</code> → <code>/plugin install diagram-design@diagram-design</code></li>
+      <li><b>에이전트에게 말로 부탁</b>: 「내 블로그 수익 흐름을 단계 도식으로 그려 줘」 → HTML 파일 하나가 생겨요. 더블클릭하면 열려요</li>
+      <li><b>설치 없이 예시만 보기</b>: <code>git clone https://github.com/cathrynlavery/diagram-design.git</code> 뒤 <code>skills/diagram-design/assets/index.html</code>을 브라우저로 열기, 또는 <a href="https://cathrynlavery.github.io/diagram-design/">공식 갤러리</a></li>
+      <li><b>이 체험판을 내 컴퓨터에서</b>: <code>git clone https://github.com/kabarunnie/editorial-diagram-maker.git</code> 뒤 <code>index.html</code> 더블클릭</li>
+    </ol>
+    <p class="small">결과 품질은 쓰는 AI 모델에 따라 달라지고, 같은 부탁도 배치가 달라질 수 있다고 원작이 밝혀요. PNG 내보내기는 원작에서 Playwright가 필요해요(<code>pip install playwright && playwright install chromium</code>).</p>
+  </div>
+</section>
+
+<footer>
+  만든 곳: AI머니(@aisuwang) · <a href="https://github.com/kabarunnie/editorial-diagram-maker">소스 (MIT)</a><br>
+  원작: <a href="https://github.com/cathrynlavery/diagram-design">cathrynlavery/diagram-design</a> (MIT License, © Cathryn Lavery). 원작 코드를 가져오지 않은 별도 구현이에요.
+</footer>
+</div>
+<script src="kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const HINT = {
+    steps: '한 줄 = 한 단계. 「이름 / 설명」으로 설명을 붙여요. 가장 중요한 줄 앞에 * (2개까지)',
+    timeline: '「날짜 / 일」 형식. 예: 1개월 / 첫 검색 유입. 중요한 줄 앞에 *',
+    pyramid: '위(가장 좁은 칸)부터 한 줄씩. 「이름 / 설명」 가능. 중요한 줄 앞에 *',
+    quadrant: '「이름 | 가로 0~10 | 세로 0~10」. 예: 제목 고치기 | 2 | 8. 중요한 줄 앞에 *',
+  };
+  let type = 'steps', accent = 'coral', lastSVG = '', lastD = null;
+  const texts = {};
+  for (const [k, a] of Object.entries(K.ACCENTS)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.a = k; b.setAttribute('aria-pressed', k === accent);
+    b.innerHTML = '<i style="background:' + a.c + '"></i>' + a.name; $('sw').appendChild(b);
+  }
+  function fill(t) { const s = K.SAMPLES[t]; $('text').value = s.text; $('title').value = s.title; if (s.axes) { $('ax').value = s.axes.x; $('ay').value = s.axes.y; } }
+  function setType(t) {
+    texts[type] = { text: $('text').value, title: $('title').value };
+    type = t;
+    for (const b of $('types').children) b.setAttribute('aria-pressed', b.dataset.t === t);
+    $('axesRow').style.display = t === 'quadrant' ? '' : 'none';
+    $('hint').textContent = HINT[t];
+    if (texts[t]) { $('text').value = texts[t].text; $('title').value = texts[t].title; } else fill(t);
+    render();
+  }
+  function render() {
+    const items = K.parse($('text').value, type);
+    const opts = { title: $('title').value.trim(), accent, axes: { x: $('ax').value.trim(), y: $('ay').value.trim() } };
+    const tb = $('checks').querySelector('tbody'); tb.textContent = '';
+    if (!items.length) { $('out').textContent = '항목을 한 줄 이상 적어 주세요.'; $('prompt').textContent = ''; lastSVG = ''; return; }
+    const shown = items.slice(0, K.TYPES[type].max + 2);
+    lastD = K.layout(type, shown, opts); lastD.items = items; lastSVG = K.toSVG(K.layout(type, shown, opts));
+    $('out').innerHTML = lastSVG;
+    for (const c of K.check(lastD, lastSVG)) {
+      const tr = document.createElement('tr');
+      const td = (t, cls) => { const e = document.createElement('td'); e.textContent = t; if (cls) e.className = cls; tr.appendChild(e); };
+      td(c.name); td(c.level === 'ok' ? '통과' : c.level === 'warn' ? '확인' : '고치기', c.level); td(c.msg); tb.appendChild(tr);
+    }
+    $('prompt').textContent = K.promptFor(type, items, opts);
+    $('msg').textContent = items.length > shown.length ? '항목이 많아 앞의 ' + shown.length + '개만 그렸어요' : '';
+  }
+  function download(name, blob) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  const fname = ext => (($('title').value.trim() || '도식').replace(/[\\/:*?"<>|]+/g, '').slice(0, 30) || '도식') + '.' + ext;
+  $('svgBtn').onclick = () => lastSVG && download(fname('svg'), new Blob([lastSVG], { type: 'image/svg+xml' }));
+  $('htmlBtn').onclick = () => lastSVG && download(fname('html'), new Blob([K.toHTML(lastSVG, $('title').value)], { type: 'text/html' }));
+  $('pngBtn').onclick = () => {
+    if (!lastSVG) return;
+    const img = new Image(); const url = URL.createObjectURL(new Blob([lastSVG], { type: 'image/svg+xml' }));
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = img.width * 2; c.height = img.height * 2;
+      const g = c.getContext('2d'); g.scale(2, 2); g.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      c.toBlob(b => { download(fname('png'), b); $('msg').textContent = 'PNG 저장: ' + c.width + '×' + c.height; }, 'image/png');
+    };
+    img.src = url;
+  };
+  $('copyBtn').onclick = async () => {
+    const t = $('prompt').textContent;
+    try { await navigator.clipboard.writeText(t); $('msg').textContent = '프롬프트를 복사했어요'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('prompt')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('msg').textContent = '길게 눌러 복사해 주세요'; }
+  };
+  $('types').onclick = e => { const b = e.target.closest('button'); if (b) setType(b.dataset.t); };
+  $('sw').onclick = e => { const b = e.target.closest('button'); if (!b) return; accent = b.dataset.a; for (const x of $('sw').children) x.setAttribute('aria-pressed', x === b); render(); };
+  $('sampleBtn').onclick = () => { fill(type); render(); };
+  for (const id of ['text', 'title', 'ax', 'ay']) $(id).addEventListener('input', render);
+  $('hint').textContent = HINT[type]; fill(type); render();
+})();
+</script>
+</body>
+</html>
